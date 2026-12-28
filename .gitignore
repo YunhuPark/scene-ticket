@@ -19,3 +19,4 @@ dist/
 .env.*
 .pytest_cache/
 !docs/intro.mp4
+!static/demo/*.mp4
