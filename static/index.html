@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>명장면 티켓</title>
+<meta name="description" content="공연 영상의 한 장면이 티켓이 되고, 그 티켓이 다음 부산 공연의 초대장이 돼요.">
 <meta name="theme-color" content="#dfe7e8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 9h24v5a2.5 2.5 0 0 0 0 5v5H4v-5a2.5 2.5 0 0 0 0-5z' fill='%23e8412c'/></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -15,7 +16,13 @@
 <body>
 <header class="top">
   <a class="brand" href="#/">명장면 티켓</a>
-  <nav><a href="#/prefs">내 취향</a><a class="btn small" href="#/new">티켓 만들기</a></nav>
+  <nav aria-label="메뉴">
+    <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V20h-5.5v-5h-5v5H4z"/></svg>소개</a>
+    <a href="#/my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3.2a1.9 1.9 0 0 0 0 3.6V17H3v-3.2a1.9 1.9 0 0 0 0-3.6zM15 8v8"/></svg>내 티켓</a>
+    <a class="btn small go" href="#/new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>티켓 만들기</a>
+    <a href="#/invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17zM4 6.6l8 6.4 8-6.4"/></svg>초대장</a>
+    <a href="#/prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5S4 14.8 4 9.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 8 1.9c0 5.5-8 10.2-8 10.2z"/></svg>내 취향</a>
+  </nav>
 </header>
 <main id="app" tabindex="-1"></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink-film" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix values="0.307 0.708 0.165 0 0.0 0.307 0.708 0.165 0 0.0 0.307 0.708 0.165 0 0.0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.227 0.329 0.541 0.780 0.925 0.973 0.992"/><feFuncG type="table" tableValues="0.165 0.224 0.376 0.604 0.816 0.918 0.965"/><feFuncB type="table" tableValues="0.141 0.180 0.290 0.478 0.690 0.831 0.910"/></feComponentTransfer></filter><filter id="ink-neon" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix values="0.307 0.708 0.165 0 0.0 0.307 0.708 0.165 0 0.0 0.307 0.708 0.165 0 0.0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.137 0.224 0.420 0.725 0.925 0.976 0.992"/><feFuncG type="table" tableValues="0.141 0.216 0.353 0.541 0.765 0.890 0.953"/><feFuncB type="table" tableValues="0.290 0.388 0.549 0.647 0.753 0.855 0.933"/></feComponentTransfer></filter><filter id="ink-poster" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix values="0.307 0.708 0.165 0 0.0 0.307 0.708 0.165 0 0.0 0.307 0.708 0.165 0 0.0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.122 0.200 0.392 0.663 0.902 0.965 0.992"/><feFuncG type="table" tableValues="0.204 0.314 0.498 0.659 0.804 0.910 0.969"/><feFuncB type="table" tableValues="0.235 0.353 0.518 0.616 0.706 0.835 0.925"/></feComponentTransfer></filter></svg>

@@ -98,7 +98,7 @@ function watchMoment(t) {
   const sound = h("button", { type: "button", onclick: () => { video.muted = !video.muted; sound.textContent = video.muted ? "소리 켜기" : "소리 끄기"; } }, "소리 끄기");
   const shut = () => { if (box.open) box.close(); video.onended = null; video.pause(); video.removeAttribute("src"); video.load(); box.remove(); };
   const box = h("dialog", { class: "player", "aria-label": `${t.title} 원본 영상`, onclick: (e) => e.target === box && shut(), onclose: () => box.isConnected && shut() },
-    video, pips, h("div", { class: "tools" }, sound, h("button", { type: "button", onclick: shut }, "닫기")), label);
+    video, pips, h("div", { class: "tools" }, t.demo ? null : sound, h("button", { type: "button", onclick: shut }, "닫기")), label);
   const load = (i) => {
     n = i;
     video.src = list[i].clip; label.textContent = list[i].label;
@@ -124,7 +124,7 @@ async function untilCut(look, alive) {
   }
 }
 
-/* ── 처음 화면 ── */
+/* ── 티켓 묶음 ── */
 /* 초대받아 간 공연의 티켓은 초대한 티켓 바로 아래에 잇는다. 이야기 묶음은 가장 최근 티켓이 있는 것부터 */
 function stories(tickets) {
   const all = new Map(tickets.map((t) => [t.id, t])), done = new Set(), groups = [];
@@ -145,18 +145,77 @@ const story = (group) => h("div", { class: "story" }, group.map((t, i) => {
   return [h("p", { class: "thread" }, h("b", {}, from.back_text || from.title), h("span", {}, "이 순간이 데려온 공연")), card(t)];
 }), group.length > 1 && group.at(-1).back_text ? h("p", { class: "thread last" }, h("b", {}, group.at(-1).back_text)) : null);
 
+/* ── 소개 (첫 화면) ── */
+/* 견본 티켓. 공연, 가수, 장면 모두 직접 그리고 지어낸 것이다 */
+const demo = (style = "film") => ({ id: "demo", no: 1, demo: true, title: "광안리 밤바다 라이브", artist: "파도우체국", venue: "광안리해수욕장", date: "2026-12-20", style, front: 0,
+  question: "노래하는 모습을 가까이 크게 담으셨네요. 이 순간을 찍고 싶었던 이유가 있나요?", back_text: "친구랑 바닷바람 맞으며 마지막 곡까지 같이 부른 날",
+  scenes: ["가수가 크게 나온 순간", "되풀이되는 부분", "소리가 갑자기 커진 순간"].map((label, i) => ({ label, clip: `demo/clip${i}.mp4`, image: "demo/scene.jpg", cut: "demo/singer.webp", focus: [0.51, 0.5] })) });
+const goNew = (text = "티켓 만들기") => h("a", { class: "btn main", href: "#/new" }, text);
+
 async function home() {
+  const mine = await api("/tickets");
+  const pile = h("div", { class: "pile" }, h("div", { "aria-hidden": "true" }, ticket(demo("poster"))), h("div", { "aria-hidden": "true" }, ticket(demo("neon"))), h("div", {}, ticket(demo(), { play: true })));
+  /* 스타일을 누르면 견본 티켓이 바로 바뀐다 */
+  const tryBox = h("div", { class: "try-ticket" }, ticket(demo("neon")));
+  const styles = h("div", { class: "chips", role: "radiogroup", "aria-label": "견본 티켓 스타일" }, Object.entries(STYLE_NAMES).map(([k, n]) => h("label", { class: "chip" },
+    h("input", { type: "radio", name: "demo", checked: k === "neon", onchange: () => tryBox.replaceChildren(ticket(demo(k))) }), h("span", {}, n))));
+  const back = ticket(demo());
+  back.flip(true);
+  const ask = (q, ...a) => h("details", {}, h("summary", {}, q), h("p", {}, a));
+  show(h("div", { class: "intro" },
+    h("section", { class: "hero" },
+      h("div", { class: "say" }, h("h1", {}, "지난 공연의 한 장면이,", h("br"), "다음 부산 공연의", h("br"), "초대장이 돼요"),
+        h("p", { class: "lead" }, "공연에서 찍은 영상을 올리면 명장면을 찾아 티켓으로 만들어요. 그 티켓을 보고 AI가 어울리는 부산 공연에 초대해요."),
+        h("div", { class: "row" }, goNew(mine.length ? "티켓 만들기" : "첫 티켓 만들기"), mine.length ? h("a", { class: "btn line", href: "#/my" }, `내 티켓 ${mine.length}장 보기`) : h("button", { class: "btn line", onclick: () => document.getElementById("can").scrollIntoView({ behavior: "smooth" }) }, "무엇을 할 수 있나요?")),
+        h("p", { class: "small-text mute" }, "회원가입 없이 무료로 써 볼 수 있어요.")),
+      h("figure", {}, pile, h("figcaption", { class: "small-text mute" }, "티켓을 눌러 보세요. 공연과 가수는 직접 그린 견본이에요."))),
+
+    h("section", { class: "can", id: "can" }, h("div", { class: "words-side" }, h("h2", {}, "영상 속 명장면이 티켓 앞면이 돼요"),
+      h("p", {}, "가수가 크게 나온 순간, 소리가 확 커진 순간, 큰 후렴을 찾아 드려요. 마음에 드는 장면을 고르고 느낌을 바꿔 보세요."), styles, h("a", { class: "more", href: "#/new" }, "내 영상으로 만들기")), tryBox),
+
+    h("section", { class: "can talk" }, h("div", { class: "chat" }, h("div", { class: "q" }, h("img", { src: "demo/scene.jpg", alt: "" }), h("p", {}, demo().question)),
+      h("p", { class: "a" }, "친구랑 바닷바람 맞으면서 마지막 곡까지 같이 불렀어"), back),
+      h("div", { class: "words-side" }, h("h2", {}, "AI가 그날을 물어보고, 답은 뒷면에 남아요"), h("p", {}, "고른 장면을 보고 질문을 하나 건네요. 편하게 답하면 짧은 기록으로 다듬어 티켓 뒷면에 적어 둬요. 문장은 직접 고칠 수 있어요."),
+        h("a", { class: "more", href: "#/my" }, "내 티켓 모아 보기"))),
+
+    h("section", { class: "band" }, h("div", { class: "words-side" }, h("h2", {}, "그 티켓이 다음 부산 공연으로 데려가요"),
+      h("p", {}, "좋아하는 가수의 공연이 있으면 가장 먼저, 없으면 비슷한 음악과 순간이 있는 공연을 찾아요. 어울리는 공연이 없으면 억지로 권하지 않아요."),
+      h("div", { class: "row" }, h("a", { class: "btn light", href: "#/invite" }, "내 초대장 보기"), h("a", { class: "more", href: "#/prefs" }, "보고 싶은 가수 고르기"))),
+      h("div", { class: "sample-invite" }, h("p", { class: "small-text" }, "이 순간 기억나세요?"), ticket(demo()), h("p", { class: "why" }, "친구랑 마지막 곡까지 함께 부른 파도우체국, 부산 떼창 라이브에서 다시 만나요"),
+        h("p", { class: "small-text" }, h("span", { class: "tag" }, "예시"), " 겨울 바다 떼창 라이브, 서면 소공연장"))),
+
+    h("section", { class: "faq" }, h("h2", {}, "쓰기 전에 궁금한 것"), h("div", {},
+      ask("어떤 영상을 올리면 되나요?", `촬영이 허용된 공연에서 직접 찍은 영상이면 돼요. 노래 한 곡이면 충분하고, ${status.max_seconds / 60}분, ${status.max_bytes / 1024 ** 3}GB까지 올릴 수 있어요.`),
+      ask("올린 영상은 어떻게 되나요?", status.public ? `이 앱을 운영하는 팀의 서버로 올라가요. 티켓을 만들면 원본은 지우고, 티켓과 장면은 ${status.keep_days}일 뒤에 지워요.` : "이 컴퓨터에만 저장돼요."),
+      ask("다른 사람이 내 티켓을 볼 수 있나요?", status.public ? "아니요. 티켓을 만든 브라우저에서만 보여요. 그래서 다른 휴대폰에서 열거나 브라우저 기록을 지우면 내 티켓을 다시 볼 수 없어요." : "아니요. 이 컴퓨터에서 연 앱에서만 보여요."),
+      ask("AI에는 무엇을 보내나요?", "고른 장면 사진 한 장, 직접 적은 글, 후렴을 찾으려고 받아 적은 가사만 보내요. 영상과 소리는 보내지 않아요."),
+      ask("추천하는 공연은 진짜인가요?", "공연예술통합전산망(KOPIS)에서 확인한 부산 공연이에요. 견본으로 넣은 가상 공연에는 '예시'라고 적혀 있어요. 날짜와 가격은 예매처에서 한 번 더 확인해 주세요."))),
+
+    h("section", { class: "last" }, h("h2", {}, "휴대폰에 잠들어 있는 공연 영상이 있나요?"), goNew())));
+}
+
+/* ── 내 티켓 ── */
+async function myTickets() {
+  const tickets = await api("/tickets");
+  if (!tickets.length) return show(h("section", { class: "empty" }, h("h1", {}, "아직 만든 티켓이 없어요"),
+    h("div", { class: "blank" }, "영상 속 한 장면이 여기 들어가요"), h("p", { class: "mute" }, "공연 영상 하나면 첫 티켓을 만들 수 있어요."), goNew("첫 티켓 만들기")));
+  const news = h("div", { class: "news" });
+  show(h("section", { class: "mine" }, h("h1", {}, "내가 남긴 순간들"), news, h("div", { class: "shelf" }, stories(tickets).map(story))));
+  try {
+    const d = await api("/invite"), been = d.going.find((c) => c.been);
+    if (been) news.append(h("a", { href: "#/invite" }, h("b", {}, "잘 다녀오셨나요?"), h("span", {}, been.name)));
+    else if (d.invite) news.append(h("a", { href: "#/invite" }, h("b", {}, "초대장이 와 있어요"), h("span", {}, d.invite.concert.name)));
+  } catch { /* 초대장을 못 불러와도 티켓은 보여 준다 */ }
+}
+
+/* ── 초대장 ── */
+async function invites() {
   const [tickets, prefs] = await Promise.all([api("/tickets"), api("/prefs")]);
-  const side = h("aside", { class: "side", "aria-label": "부산 공연 초대장" });
-  const shelf = tickets.length
-    ? h("section", {}, h("h1", {}, "내가 남긴 순간들"), h("div", { class: "shelf" }, stories(tickets).map(story)))
-    : h("section", { class: "empty" }, h("h1", {}, "공연 영상 하나로 티켓을 만들어 보세요"),
-      h("div", { class: "blank" }, "영상 속 한 장면이 여기 들어가요"),
-      h("p", { class: "mute" }, "누르면 그 순간이 재생되고, 다음 부산 공연의 초대장이 돼요."),
-      h("a", { class: "btn main", href: "#/new" }, "첫 티켓 만들기"));
-  show(h("div", { class: tickets.length ? "home" : "home first" }, side, shelf));
+  const side = h("div", { class: "side" });
+  show(h("section", { class: "inbox" }, h("h1", {}, "부산 공연 초대장"), side));
   if (!prefs.set && !tickets.length) {
-    side.append(h("div", { class: "note-box" }, h("h2", {}, "보고 싶은 가수가 있나요?"), h("p", { class: "mute" }, "골라 두면 부산 공연이 잡혔을 때 가장 먼저 알려 드려요."), h("a", { class: "btn line small", href: "#/prefs" }, "가수 고르기")));
+    side.append(h("div", { class: "note-box" }, h("h2", {}, "무엇을 좋아하는지 먼저 알려 주세요"), h("p", { class: "mute" }, "티켓을 만들거나 보고 싶은 가수를 고르면, 어울리는 부산 공연을 찾아 초대할게요."),
+      h("div", { class: "row" }, goNew(), h("a", { class: "btn line", href: "#/prefs" }, "가수 고르기"))));
     return;
   }
   side.append(h("p", { class: "working" }, "어울리는 부산 공연을 찾고 있어요"));
@@ -250,7 +309,7 @@ const step = (n, ...kids) => show(h("div", { class: "make" }, h("div", { class: 
 
 async function newTicket(id) {
   let show = null; // 초대받아 다녀온 공연이면 아는 정보를 미리 채운다
-  if (id) try { show = await api("/going/" + id); } catch { return location.replace("#/"); } // 이미 티켓을 만들었거나 취소한 공연
+  if (id) try { show = await api("/going/" + id); } catch { return location.replace("#/invite"); } // 이미 티켓을 만들었거나 취소한 공연
   if (id && location.hash !== "#/new/" + id) return;
   draft = { history: [], show, info: show ? { title: show.name.slice(0, 60), artist: show.artist.slice(0, 40), venue: (show.venue || "").slice(0, 40), date: show.date, genres: show.genres } : { title: "", artist: "", venue: "", date: "", genres: [] } };
   const input = h("input", { type: "file", accept: "video/*,.mov,.mkv", onchange: () => input.files[0] && choose(input.files[0]) });
@@ -471,7 +530,7 @@ let fresh;
 async function view(id) {
   const all = await api("/tickets");
   let t = all.find((x) => x.id === id);
-  if (!t) { show(h("div", { class: "empty" }, h("h1", {}, "티켓을 찾을 수 없어요"), h("a", { class: "btn", href: "#/" }, "처음으로"))); return; }
+  if (!t) { show(h("div", { class: "empty" }, h("h1", {}, "티켓을 찾을 수 없어요"), h("a", { class: "btn", href: "#/my" }, "내 티켓으로"))); return; }
   const box = h("div", { class: "big" });
   const flipBtn = h("button", { class: "btn", onclick: () => (flipBtn.textContent = box.firstChild.flip() ? "앞면 보기" : "뒷면 보기") }, "뒷면 보기");
   const draw = (flipped = false) => { const el = ticket(t, { play: true }); box.replaceChildren(el); if (flipped) el.flip(true); flipBtn.textContent = flipped ? "앞면 보기" : "뒷면 보기"; };
@@ -482,7 +541,7 @@ async function view(id) {
   } }, h("img", { src: s.image, alt: "", style: `object-position:${s.focus[0] * 100}% ${s.focus[1] * 100}%` }), h("span", {}, s.label))));
   const del = h("button", { class: "text-btn", onclick: async () => {
     if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = "한 번 더 누르면 영상까지 지워지고 되돌릴 수 없어요"; setTimeout(() => { delete del.dataset.sure; del.textContent = "티켓 지우기"; }, 5000); return; }
-    try { await api("/tickets/" + id, "DELETE"); location.hash = "#/"; toast("티켓을 지웠어요"); } catch (e) { fail(e); }
+    try { await api("/tickets/" + id, "DELETE"); location.hash = "#/my"; toast("티켓을 지웠어요"); } catch (e) { fail(e); }
   } }, "티켓 지우기");
   const watchCut = async () => {
     if (!t.scenes.some((s) => s.cutting)) return;
@@ -510,7 +569,7 @@ async function view(id) {
   draw();
   show(h("div", { class: "view" + (fresh === id ? " new" : "") }, box, h("div", { class: "panel" },
     heading,
-    h("div", { class: "row" }, flipBtn, h("a", { class: "btn line", href: "#/" }, fresh === id ? "초대장 보러 가기" : "목록으로")),
+    h("div", { class: "row" }, flipBtn, h("a", { class: "btn line", href: fresh === id ? "#/invite" : "#/my" }, fresh === id ? "초대장 보러 가기" : "내 티켓으로")),
     linked,
     t.scenes.length > 1 ? h("section", {}, h("h2", { style: "margin-bottom:10px" }, "앞면 장면"), thumbs) : null,
     h("section", {}, h("h2", { style: "margin-bottom:10px" }, "스타일"), h("div", { class: "chips", role: "radiogroup", "aria-label": "스타일" }, Object.entries(STYLE_NAMES).map(([k, n]) => h("label", { class: "chip" }, h("input", { type: "radio", name: "st", checked: k === t.style, onchange: () => save({ style: k }) }), h("span", {}, n))))),
@@ -531,7 +590,7 @@ async function prefs() {
     e.preventDefault();
     try {
       await api("/prefs", "PUT", { artists: names.map((n) => n.value.trim()).filter(Boolean), price: e.target.elements.price.value, invites: on.checked });
-      toast("저장했어요"); location.hash = "#/";
+      toast("저장했어요"); location.hash = "#/invite";
     } catch (err) { fail(err); }
   } }, h("h1", {}, "어떤 공연을 알려 드릴까요?"),
     h("datalist", { id: "artists" }, status.artists.map((a) => h("option", { value: a }))),
@@ -544,12 +603,16 @@ async function prefs() {
 /* ── 길 찾기 ── */
 async function route() {
   document.querySelector("dialog.player")?.close();
-  const [, page, id] = location.hash.split("/");
+  const [, page = "", id] = location.hash.split("/");
+  document.body.dataset.page = page;
+  document.querySelectorAll(".top nav a").forEach((a) => { const on = a.hash === "#/" + (page === "t" ? "my" : page); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   try {
     status = await api("/status");
     if (page === "new") await newTicket(id);
     else if (page === "t") await view(id);
     else if (page === "prefs") await prefs();
+    else if (page === "my") await myTickets();
+    else if (page === "invite") await invites();
     else await home();
   } catch (e) {
     show(h("div", { class: "empty" }, h("h1", {}, "화면을 열지 못했어요"), h("p", { class: "error" }, e.message), h("button", { class: "btn", onclick: route }, "다시 열기")));
