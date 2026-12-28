@@ -1,0 +1,5 @@
+{"rule": [
+  {"action": {"type": "Delete"}, "condition": {"age": 32, "matchesPrefix": ["data/media/"]}},
+  {"action": {"type": "Delete"}, "condition": {"age": 1, "matchesPrefix": ["build/"]}},
+  {"action": {"type": "Delete"}, "condition": {"age": 1, "matchesSuffix": [".part", "/o.mp4", "/o.mov", "/o.m4v", "/o.webm", "/o.mkv", "/o.3gp", "/o.avi"]}}
+]}

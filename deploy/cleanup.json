@@ -1,0 +1,2 @@
+[{"name": "old", "action": {"type": "Delete"}, "condition": {"olderThan": "86400s"}},
+ {"name": "last", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 1}}]

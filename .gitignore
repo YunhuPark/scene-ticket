@@ -1,0 +1,20 @@
+lib/
+lib-asr/
+models/whisper-medium/
+models/cutout/
+bin/
+data/app.db*
+data/media/
+data-public/
+__pycache__/
+.env
+dist/
+
+# 영상은 실수로도 올리지 않는다
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.part
+.env.*
+.pytest_cache/

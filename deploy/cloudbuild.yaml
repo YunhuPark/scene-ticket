@@ -1,0 +1,13 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    dir: ticket
+    env: [DOCKER_BUILDKIT=1]
+    args: [build, -f, deploy/Dockerfile, --target, light, -t, "$_REPO/light:$_TAG", .]
+  - name: gcr.io/cloud-builders/docker
+    dir: ticket
+    env: [DOCKER_BUILDKIT=1]
+    args: [build, -f, deploy/Dockerfile, --target, heavy, -t, "$_REPO/heavy:$_TAG", .]
+images: ["$_REPO/light:$_TAG", "$_REPO/heavy:$_TAG"]
+serviceAccount: projects/$PROJECT_ID/serviceAccounts/ticket-build@$PROJECT_ID.iam.gserviceaccount.com
+options: { logging: CLOUD_LOGGING_ONLY }
+timeout: 1800s
