@@ -331,18 +331,23 @@ def end_upload(id_: str):
 def look(v):
     """무거운 서버가 부른다. 조각을 합쳐 확인하고 장면을 찾는다."""
     id_, d, tmp = v["id"], folder(v["id"]), Path(tempfile.mkdtemp(prefix="tk"))
-    pieces, whole = sorted(d.glob("u*")), tmp / v["file"]
+    handed_off = False
     try:
+        pieces, whole = sorted(d.glob("u*")), tmp / v["file"]
         with open(whole, "wb") as f:
             for one in pieces:
                 with open(one, "rb") as part:
                     shutil.copyfileobj(part, f, 1 << 20)
         v = store.put("video", id_, {**v, "info": check(whole)})
+        originals[id_] = whole
+        handed_off = True  # 이후에는 job.run이 뒤의 작업까지 기다린 뒤 지운다
     except media.MediaError as e:
         store.put("video", id_, {**v, "status": "failed", "error": str(e)})
         shutil.rmtree(d, ignore_errors=True)
         return
-    originals[id_] = whole
+    finally:
+        if not handed_off:
+            shutil.rmtree(tmp, ignore_errors=True)
     with ThreadPoolExecutor(1) as pool:  # 찾는 동안 합친 원본을 저장소에 넣는다
         _analyze(id_, pool.submit(shutil.copyfile, whole, d / v["file"]).result)
     v = store.get("video", id_)

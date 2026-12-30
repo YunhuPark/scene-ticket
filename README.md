@@ -106,6 +106,10 @@ AI에는 고른 장면 사진 한 장, 적은 글(이어지는 티켓이면 앞 
 | `static/` | 화면 |
 
 ## 시험
+Python 3.12에서 기본 실행 의존성과 가벼운 서버 의존성을 함께 설치합니다. GitHub Actions도 같은 명령으로 시험하며 외부 AI와 선택 모델은 끕니다.
+```
+python -m pip install -r requirements.txt -r deploy/requirements.txt
+```
 ```
 python -m pytest -q
 ```
